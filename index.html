@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEAD MASTER – NGHIÊNG ĐẦU THÔNG THÁI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (Excel Import/Export) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js (Sound Synthesis) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-game {
+            font-family: 'Fredoka', 'Be Vietnam Pro', sans-serif;
+        }
+
+        /* 3D Game Buttons */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            top: 0;
+        }
+        .btn-3d:active {
+            top: 4px;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.4) !important;
+        }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 6px 0 #1d4ed8, 0 10px 20px rgba(37, 99, 235, 0.4);
+        }
+        .btn-pink {
+            background: linear-gradient(180deg, #ec4899 0%, #db2777 100%);
+            box-shadow: 0 6px 0 #be185d, 0 10px 20px rgba(219, 39, 119, 0.4);
+        }
+        .btn-amber {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(217, 119, 6, 0.4);
+        }
+        .btn-emerald {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 6px 0 #047857, 0 10px 20px rgba(5, 150, 105, 0.4);
+        }
+        .btn-purple {
+            background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+            box-shadow: 0 6px 0 #6d28d9, 0 10px 20px rgba(124, 58, 237, 0.4);
+        }
+        .btn-slate {
+            background: linear-gradient(180deg, #475569 0%, #334155 100%);
+            box-shadow: 0 6px 0 #1e293b, 0 10px 20px rgba(30, 41, 59, 0.4);
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Tech Grid Background */
+        .tech-bg {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        /* Robot Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-25deg); }
+            75% { transform: rotate(15deg); }
+        }
+        @keyframes jumpHappy {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.08); }
+        }
+        @keyframes shakeSad {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        .robot-float { animation: float 3s ease-in-out infinite; }
+        .robot-eye { transform-origin: center; animation: blink 4s infinite; }
+        .robot-arm-right { transform-origin: 165px 115px; animation: wave 2.5s ease-in-out infinite; }
+        .robot-happy { animation: jumpHappy 0.6s ease-in-out infinite !important; }
+        .robot-sad { animation: shakeSad 0.5s ease-in-out 2 !important; }
+
+        #robot-head-group {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 110px 85px;
+        }
+
+        /* Answer Cards */
+        .answer-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 4px solid transparent;
+        }
+        .answer-card-a {
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+            box-shadow: 0 10px 0 #1e3a8a, 0 15px 30px rgba(29, 78, 216, 0.4);
+        }
+        .answer-card-b {
+            background: linear-gradient(135deg, #be123c 0%, #f43f5e 100%);
+            box-shadow: 0 10px 0 #881337, 0 15px 30px rgba(190, 18, 60, 0.4);
+        }
+        .answer-tilting {
+            transform: scale(1.04);
+            border-color: #fde047;
+            box-shadow: 0 0 35px rgba(253, 224, 71, 0.8);
+        }
+        .answer-correct {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+            box-shadow: 0 10px 0 #064e3b, 0 0 40px rgba(16, 185, 129, 0.9) !important;
+            border-color: #a7f3d0 !important;
+            transform: scale(1.05);
+        }
+        .answer-wrong {
+            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%) !important;
+            opacity: 0.7;
+            transform: scale(0.96);
+        }
+
+        /* Webcam Mirroring */
+        .webcam-mirror {
+            transform: scaleX(-1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+    </style>
+</head>
+<body class="tech-bg min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation / Status Bar -->
+    <header class="w-full px-6 py-3 flex items-center justify-between bg-slate-900/80 border-b border-slate-700/60 backdrop-blur-md z-30">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-robot text-xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-game text-xl md:text-2xl font-bold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-white to-pink-300">
+                    HEAD MASTER
+                </h1>
+                <p class="text-[11px] text-slate-400 font-semibold tracking-wider uppercase">Nghiêng Đầu Thông Thái</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Webcam Status Badge -->
+            <div id="webcam-status-badge" onclick="app.navigate('settings')" class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-600 text-xs font-bold">
+                <span id="cam-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="cam-text">Đang kiểm tra Camera...</span>
+            </div>
+
+            <!-- Sound Toggle -->
+            <button id="btn-sound" onclick="app.toggleSound()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-cyan-300 transition">
+                <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+
+            <!-- Home Button -->
+            <button onclick="app.navigate('home')" class="px-4 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-sm font-bold flex items-center gap-2 transition">
+                <i class="fa-solid fa-house"></i>
+                <span class="hidden sm:inline">Trang Chủ</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="app-container" class="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6 flex flex-col justify-center relative">
+        
+        <!-- ==================== 1. HOME SCREEN ==================== -->
+        <section id="screen-home" class="w-full flex flex-col lg:flex-row items-center justify-between gap-8 py-4">
+            <!-- Left Side: Title & Robot -->
+            <div class="flex-1 flex flex-col items-center text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-cyan-300 text-sm font-bold mb-3">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>TRÒ CHƠI GIÁO DỤC TIN HỌC AI (LỚP 3 – LỚP 9)</span>
+                </div>
+                
+                <h1 class="font-game text-5xl md:text-7xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-100 to-indigo-300 drop-shadow-[0_5px_15px_rgba(79,70,229,0.6)]">
+                    HEAD MASTER
+                </h1>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-amber-400 mt-1 tracking-wide">
+                    NGHIÊNG ĐẦU THÔNG THÁI
+                </h2>
+                <p class="mt-3 px-5 py-2 rounded-2xl bg-slate-800/80 border border-slate-700 text-cyan-200 font-bold text-sm md:text-base italic">
+                    "NGHIÊNG ĐẦU THẬT CHUẨN – KIẾN THỨC VỮNG VÀNG!"
+                </p>
+
+                <!-- AI Robot Mascot SVG -->
+                <div class="relative mt-6 mb-2">
+                    <div id="robot-speech-bubble" class="mb-2 px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm md:text-base shadow-xl max-w-md relative border-4 border-cyan-400">
+                        <span id="robot-speech-text">"XIN CHÀO CÁC NHÀ THÔNG THÁI! HÃY SẴN SÀNG NGHIÊNG ĐẦU ĐỂ CHINH PHỤC KIẾN THỨC!"</span>
+                        <div class="w-4 h-4 bg-white border-r-4 border-b-4 border-cyan-400 transform rotate-45 absolute -bottom-2.5 left-1/2 -translate-x-1/2"></div>
+                    </div>
+
+                    <svg id="ai-robot" class="w-52 h-52 md:w-64 md:h-64 mx-auto robot-float drop-shadow-[0_15px_25px_rgba(6,182,212,0.4)]" viewBox="0 0 220 220">
+                        <!-- Glow Aura -->
+                        <circle cx="110" cy="110" r="95" fill="url(#auraGrad)" opacity="0.25"/>
+                        <defs>
+                            <radialGradient id="auraGrad">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="transparent"/>
+                            </radialGradient>
+                            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#f8fafc"/>
+                                <stop offset="100%" stop-color="#cbd5e1"/>
+                            </linearGradient>
+                            <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#0f172a"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Left Arm -->
+                        <rect x="35" y="115" width="22" height="50" rx="11" fill="#94a3b8" stroke="#475569" stroke-width="3"/>
+                        <!-- Right Arm (Waving) -->
+                        <g class="robot-arm-right">
+                            <rect x="163" y="80" width="22" height="50" rx="11" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+                            <circle cx="174" cy="78" r="12" fill="#f8fafc" stroke="#0284c7" stroke-width="3"/>
+                        </g>
+
+                        <!-- Torso -->
+                        <rect x="62" y="112" width="96" height="72" rx="24" fill="url(#bodyGrad)" stroke="#64748b" stroke-width="4"/>
+                        <!-- Chest Screen -->
+                        <rect x="78" y="128" width="64" height="38" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                        <path d="M 88 147 L 98 147 L 104 136 L 112 158 L 118 147 L 132 147" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+                        <!-- Hover Thruster -->
+                        <path d="M 85 184 L 135 184 L 125 198 L 95 198 Z" fill="#475569"/>
+                        <ellipse cx="110" cy="203" rx="18" ry="6" fill="#38bdf8" opacity="0.8"/>
+
+                        <!-- Head Group (Tilts dynamically!) -->
+                        <g id="robot-head-group">
+                            <!-- Antenna -->
+                            <line x1="110" y1="32" x2="110" y2="14" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="110" cy="12" r="8" fill="#f43f5e"/>
+                            <!-- Ear Pods -->
+                            <rect x="42" y="55" width="14" height="34" rx="7" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+                            <rect x="164" y="55" width="14" height="34" rx="7" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+                            <!-- Head Shell -->
+                            <rect x="52" y="32" width="116" height="82" rx="32" fill="url(#bodyGrad)" stroke="#64748b" stroke-width="4"/>
+                            <!-- Face Visor -->
+                            <rect x="64" y="44" width="92" height="58" rx="22" fill="url(#visorGrad)" stroke="#38bdf8" stroke-width="3"/>
+                            <!-- Eyes -->
+                            <g id="robot-eyes-normal">
+                                <ellipse class="robot-eye" cx="90" cy="70" rx="10" ry="13" fill="#22d3ee"/>
+                                <circle cx="93" cy="66" r="3.5" fill="#ffffff"/>
+                                <ellipse class="robot-eye" cx="130" cy="70" rx="10" ry="13" fill="#22d3ee"/>
+                                <circle cx="133" cy="66" r="3.5" fill="#ffffff"/>
+                            </g>
+                            <!-- Happy Mouth -->
+                            <path id="robot-mouth" d="M 98 86 Q 110 96 122 86" stroke="#22d3ee" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right Side: 6 Main Menu Buttons -->
+            <div class="w-full lg:w-[500px] glass-panel rounded-3xl p-6 md:p-8 flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-1">
+                    <span class="font-bold text-slate-300 uppercase tracking-wider text-sm">Chọn Chế Độ & Quản Lý</span>
+                    <select id="home-grade-select" onchange="app.setSelectedGrade(this.value)" class="bg-slate-800 border border-indigo-400/50 text-cyan-300 font-bold text-sm rounded-xl px-3 py-1.5 focus:outline-none">
+                        <option value="all">Tất cả khối lớp (3–9)</option>
+                        <option value="3">Tin học Lớp 3</option>
+                        <option value="4">Tin học Lớp 4</option>
+                        <option value="5">Tin học Lớp 5</option>
+                        <option value="6">Tin học Lớp 6</option>
+                        <option value="7">Tin học Lớp 7</option>
+                        <option value="8">Tin học Lớp 8</option>
+                        <option value="9">Tin học Lớp 9</option>
+                    </select>
+                </div>
+
+                <!-- 1. Chơi Cá Nhân -->
+                <button onclick="app.openSetupModal('solo')" class="btn-3d btn-blue w-full py-4 px-6 rounded-2xl flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-user-astronaut"></i>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl font-bold tracking-wide">1. CHƠI CÁ NHÂN</div>
+                            <div class="text-xs text-blue-100 font-medium">Thử thách phản xạ & kiến thức cá nhân</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-play text-xl group-hover:translate-x-1 transition"></i>
+                </button>
+
+                <!-- 2. Chơi Theo Đội -->
+                <button onclick="app.openSetupModal('team')" class="btn-3d btn-pink w-full py-4 px-6 rounded-2xl flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <div class="font-game text-xl font-bold tracking-wide">2. CHƠI THEO ĐỘI</div>
+                            <div class="text-xs text-pink-100 font-medium">Thi đấu đối kháng 2 – 4 đội sôi động</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-bolt text-xl group-hover:scale-110 transition"></i>
+                </button>
+
+                <div class="grid grid-cols-2 gap-3.5 mt-1">
+                    <!-- 3. Quản Lý Câu Hỏi -->
+                    <button onclick="app.navigate('questions')" class="btn-3d btn-emerald py-3.5 px-4 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5">
+                        <i class="fa-solid fa-book-open text-2xl"></i>
+                        <span class="font-bold text-sm">3. QUẢN LÝ CÂU HỎI</span>
+                    </button>
+
+                    <!-- 4. Quản Lý Học Sinh -->
+                    <button onclick="app.navigate('students')" class="btn-3d btn-purple py-3.5 px-4 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5">
+                        <i class="fa-solid fa-user-graduate text-2xl"></i>
+                        <span class="font-bold text-sm">4. QUẢN LÝ HỌC SINH</span>
+                    </button>
+
+                    <!-- 5. Bảng Xếp Hạng -->
+                    <button onclick="app.navigate('leaderboard')" class="btn-3d btn-amber py-3.5 px-4 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-2xl"></i>
+                        <span class="font-bold text-sm">5. BẢNG XẾP HẠNG</span>
+                    </button>
+
+                    <!-- 6. Cài Đặt -->
+                    <button onclick="app.navigate('settings')" class="btn-3d btn-slate py-3.5 px-4 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5">
+                        <i class="fa-solid fa-gear text-2xl"></i>
+                        <span class="font-bold text-sm">6. CÀI ĐẶT & CAMERA</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+        <section id="screen-game" class="hidden w-full flex flex-col gap-4">
+            <!-- Top Game HUD -->
+            <div class="glass-panel rounded-2xl p-3 md:p-4 flex flex-wrap items-center justify-between gap-4">
+                <!-- Progress & Question Number -->
+                <div class="flex items-center gap-4">
+                    <button onclick="app.confirmQuitGame()" class="w-10 h-10 rounded-xl bg-rose-600/30 hover:bg-rose-600/60 border border-rose-500/50 flex items-center justify-center text-rose-200" title="Thoát lượt chơi">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="game-q-counter" class="font-game text-xl md:text-2xl font-bold text-cyan-300">CÂU 01/10</span>
+                            <span id="game-q-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/40 border border-indigo-400/40 text-xs font-bold text-indigo-200">Lớp 3</span>
+                        </div>
+                        <div class="w-40 md:w-56 h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+                            <div id="game-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Player / Team Banner -->
+                <div id="game-active-player-box" class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-800/90 border-2 border-amber-400/60 shadow-lg">
+                    <span id="game-player-avatar" class="text-2xl md:text-3xl">🧑‍🚀</span>
+                    <div>
+                        <div class="text-[11px] uppercase font-bold text-amber-300 tracking-wider">Đang thi đấu</div>
+                        <div id="game-player-name" class="font-bold text-base md:text-lg text-white">Học Sinh 1</div>
+                    </div>
+                </div>
+
+                <!-- Timer & Score -->
+                <div class="flex items-center gap-4">
+                    <!-- Streak Indicator -->
+                    <div id="game-streak-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold text-sm">
+                        <i class="fa-solid fa-fire"></i>
+                        <span id="game-streak-count">0</span>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-500/50">
+                        <i class="fa-solid fa-stopwatch text-cyan-400 text-xl"></i>
+                        <span id="game-timer" class="font-game text-2xl md:text-3xl font-bold text-white w-10 text-center">15</span>
+                    </div>
+
+                    <!-- Current Score -->
+                    <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500/20 border-2 border-amber-400">
+                        <i class="fa-solid fa-star text-amber-400 text-xl"></i>
+                        <span id="game-score" class="font-game text-2xl md:text-3xl font-bold text-amber-300">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Area: Question Box + Mini Webcam & Tilt Gauge -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <!-- Question Display (8 cols) -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-6 md:p-8 flex flex-col justify-center items-center text-center min-h-[220px] md:min-h-[260px] relative overflow-hidden">
+                    <div class="absolute top-3 left-4 text-xs font-extrabold uppercase tracking-widest text-indigo-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-question"></i> CÂU HỎI:
+                    </div>
+                    <h2 id="game-question-text" class="font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] leading-snug text-white drop-shadow-md mt-2">
+                        THIẾT BỊ NÀO SAU ĐÂY DÙNG ĐỂ NHẬP DỮ LIỆU VÀO MÁY TÍNH?
+                    </h2>
+
+                    <!-- Feedback Banner Overlay inside Question Box -->
+                    <div id="game-feedback-overlay" class="hidden absolute inset-0 bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center p-6 z-20 transition-all">
+                        <div id="feedback-icon" class="text-5xl md:text-6xl mb-2">🎉</div>
+                        <div id="feedback-title" class="font-game text-2xl md:text-4xl font-black text-emerald-400 mb-1">
+                            CHÍNH XÁC! BẠN QUÁ THÔNG MINH!
+                        </div>
+                        <div id="feedback-sub" class="text-base md:text-lg text-slate-200 font-semibold max-w-2xl">
+                            Giải thích: Bàn phím dùng để nhập ký tự và số vào máy tính.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Webcam & Head Tilt Visualizer (4 cols) -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-3 flex flex-col justify-between items-center relative">
+                    <div class="w-full flex items-center justify-between px-2 pb-1.5 text-xs font-bold text-slate-300">
+                        <span><i class="fa-solid fa-video text-cyan-400 mr-1"></i> CAMERA AI</span>
+                        <span id="tilt-angle-display" class="text-amber-300 font-mono">Góc nghiêng: 0°</span>
+                    </div>
+
+                    <!-- Video Frame -->
+                    <div class="relative w-full aspect-video bg-slate-950 rounded-2xl overflow-hidden border-2 border-slate-700 flex items-center justify-center">
+                        <video id="game-webcam-video" class="w-full h-full object-cover webcam-mirror" autoplay playsinline muted></video>
+                        <canvas id="game-webcam-canvas" class="absolute inset-0 w-full h-full pointer-events-none webcam-mirror"></canvas>
+                        
+                        <!-- Fallback Message if No Webcam -->
+                        <div id="no-webcam-overlay" class="hidden absolute inset-0 bg-slate-900/90 p-4 flex flex-col items-center justify-center text-center">
+                            <i class="fa-solid fa-video-slash text-3xl text-amber-400 mb-2"></i>
+                            <p class="text-xs font-bold text-amber-200 leading-relaxed">
+                                WEBCAM CHƯA ĐƯỢC KẾT NỐI.<br>BẠN CÓ THỂ SỬ DỤNG PHÍM MŨI TÊN TRÁI/PHẢI HOẶC CHUỘT.
+                            </p>
+                        </div>
+
+                        <!-- Hold Confirmation Progress Ring/Bar -->
+                        <div id="hold-progress-container" class="hidden absolute bottom-2 left-3 right-3 bg-slate-900/80 rounded-full p-1 border border-white/20">
+                            <div id="hold-progress-bar" class="h-2.5 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Tilt Bar -->
+                    <div class="w-full mt-2 px-1">
+                        <div class="flex justify-between text-[11px] font-extrabold mb-1">
+                            <span class="text-blue-400"><i class="fa-solid fa-arrow-left"></i> NGHIÊNG TRÁI (A)</span>
+                            <span class="text-slate-400">THẲNG</span>
+                            <span class="text-rose-400">NGHIÊNG PHẢI (B) <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full relative overflow-hidden border border-slate-700">
+                            <!-- Threshold markers -->
+                            <div class="absolute top-0 bottom-0 left-[25%] w-0.5 bg-blue-400/50"></div>
+                            <div class="absolute top-0 bottom-0 right-[25%] w-0.5 bg-rose-400/50"></div>
+                            <!-- Indicator dot -->
+                            <div id="tilt-indicator-dot" class="w-4 h-3 bg-amber-400 rounded-full absolute top-0 transition-all duration-75 shadow-[0_0_8px_#fbbf24]" style="left: calc(50% - 8px)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Area: Large A & B Answer Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-1">
+                <!-- Option A (Left) -->
+                <button id="card-answer-A" onclick="app.manualSelectAnswer('A')" class="answer-card answer-card-a rounded-3xl p-6 md:p-8 flex items-center gap-5 text-left relative overflow-hidden cursor-pointer">
+                    <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white text-blue-700 font-game text-4xl md:text-5xl font-black flex items-center justify-center shrink-0 shadow-lg">
+                        A
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs uppercase font-bold text-blue-200 tracking-wider mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-angles-left"></i> Nghiêng đầu sang trái (hoặc phím ←)
+                        </div>
+                        <div id="game-option-a" class="font-extrabold text-2xl md:text-3xl lg:text-4xl text-white leading-tight">
+                            BÀN PHÍM
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Option B (Right) -->
+                <button id="card-answer-B" onclick="app.manualSelectAnswer('B')" class="answer-card answer-card-b rounded-3xl p-6 md:p-8 flex items-center gap-5 text-left relative overflow-hidden cursor-pointer">
+                    <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white text-rose-700 font-game text-4xl md:text-5xl font-black flex items-center justify-center shrink-0 shadow-lg">
+                        B
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs uppercase font-bold text-rose-200 tracking-wider mb-1 flex items-center gap-1.5">
+                            Nghiêng đầu sang phải (hoặc phím →) <i class="fa-solid fa-angles-right"></i>
+                        </div>
+                        <div id="game-option-b" class="font-extrabold text-2xl md:text-3xl lg:text-4xl text-white leading-tight">
+                            MÀN HÌNH
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 3. END OF GAME RESULT SCREEN ==================== -->
+        <section id="screen-result" class="hidden w-full max-w-3xl mx-auto glass-panel rounded-3xl p-8 text-center">
+            <div class="text-6xl mb-3">🏆</div>
+            <h2 class="font-game text-3xl md:text-5xl font-black text-amber-400 tracking-wide mb-2">
+                KẾT QUẢ CỦA BẠN
+            </h2>
+            <p id="result-subtitle" class="text-slate-300 font-semibold mb-6">Hoàn thành xuất sắc thử thách Head Master!</p>
+
+            <!-- Solo Result Card -->
+            <div id="result-solo-box" class="bg-slate-900/80 border border-slate-700 rounded-2xl p-6 mb-6">
+                <div class="flex flex-col items-center mb-4">
+                    <span id="res-avatar" class="text-5xl mb-2">🧑‍🚀</span>
+                    <h3 id="res-name" class="text-2xl font-extrabold text-white">Nguyễn Văn An</h3>
+                    <span id="res-badge" class="mt-1 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-sm font-bold">
+                        🏅 Huy hiệu: Nhà Thông Thái Công Nghệ
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                    <div class="bg-slate-800 p-3 rounded-xl">
+                        <div class="text-xs text-slate-400 font-bold">TỔNG ĐIỂM</div>
+                        <div id="res-score" class="font-game text-2xl font-bold text-amber-400">850</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl">
+                        <div class="text-xs text-slate-400 font-bold">SỐ CÂU ĐÚNG</div>
+                        <div id="res-correct" class="font-game text-2xl font-bold text-emerald-400">8</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl">
+                        <div class="text-xs text-slate-400 font-bold">SỐ CÂU SAI</div>
+                        <div id="res-wrong" class="font-game text-2xl font-bold text-rose-400">2</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl">
+                        <div class="text-xs text-slate-400 font-bold">CHÍNH XÁC</div>
+                        <div id="res-accuracy" class="font-game text-2xl font-bold text-cyan-400">80%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Result Ranking List -->
+            <div id="result-team-box" class="hidden flex flex-col gap-3 mb-6 text-left">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="app.navigate('home')" class="btn-3d btn-slate px-6 py-3.5 rounded-2xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-house"></i> Về Trang Chủ
+                </button>
+                <button onclick="app.navigate('leaderboard')" class="btn-3d btn-amber px-6 py-3.5 rounded-2xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-trophy"></i> Xem Bảng Xếp Hạng
+                </button>
+                <button onclick="app.replayLastMode()" class="btn-3d btn-blue px-6 py-3.5 rounded-2xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Chơi Lượt Mới
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 4. QUESTION MANAGEMENT SCREEN ==================== -->
+        <section id="screen-questions" class="hidden w-full glass-panel rounded-3xl p-6 flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4">
+                <div>
+                    <h2 class="font-game text-2xl md:text-3xl font-bold text-emerald-400">
+                        <i class="fa-solid fa-book-open mr-2"></i>QUẢN LÝ NGÂN HÀNG CÂU HỎI
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Hỗ trợ thêm thủ công hoặc nhập/xuất trực tiếp từ file Excel (.xlsx, .xls)</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="app.downloadSampleQuestionExcel()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-arrow-down"></i> Tải File Mẫu Excel
+                    </button>
+                    <label class="cursor-pointer px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-file-excel"></i> NHẬP FILE EXCEL
+                        <input type="file" id="excel-question-input" accept=".xlsx,.xls" class="hidden" onchange="app.handleQuestionExcelUpload(event)">
+                    </label>
+                    <button onclick="app.exportQuestionsToExcel()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-file-export"></i> XUẤT DANH SÁCH CÂU HỎI
+                    </button>
+                    <button onclick="app.openQuestionFormModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-plus"></i> THÊM CÂU HỎI
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-bold text-slate-400">Lọc theo khối lớp:</span>
+                    <select id="filter-q-grade" onchange="app.renderQuestionsTable()" class="bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-sm font-bold text-white">
+                        <option value="all">Tất cả các lớp (3–9)</option>
+                        <option value="3">Tin học Lớp 3</option>
+                        <option value="4">Tin học Lớp 4</option>
+                        <option value="5">Tin học Lớp 5</option>
+                        <option value="6">Tin học Lớp 6</option>
+                        <option value="7">Tin học Lớp 7</option>
+                        <option value="8">Tin học Lớp 8</option>
+                        <option value="9">Tin học Lớp 9</option>
+                    </select>
+                </div>
+                <div class="text-sm font-bold text-cyan-300">
+                    Tổng số: <span id="total-questions-count">0</span> câu hỏi
+                </div>
+            </div>
+
+            <!-- Questions Table -->
+            <div class="overflow-x-auto max-h-[420px] rounded-2xl border border-slate-700">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-900 text-slate-300 text-xs uppercase sticky top-0">
+                        <tr>
+                            <th class="p-3">Lớp</th>
+                            <th class="p-3">Nội dung câu hỏi</th>
+                            <th class="p-3 text-blue-300">Đáp án A</th>
+                            <th class="p-3 text-rose-300">Đáp án B</th>
+                            <th class="p-3 text-center">Đúng</th>
+                            <th class="p-3 text-center">Điểm</th>
+                            <th class="p-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questions-table-body" class="divide-y divide-slate-800 text-sm bg-slate-900/40">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== 5. STUDENT MANAGEMENT SCREEN ==================== -->
+        <section id="screen-students" class="hidden w-full glass-panel rounded-3xl p-6 flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4">
+                <div>
+                    <h2 class="font-game text-2xl md:text-3xl font-bold text-purple-400">
+                        <i class="fa-solid fa-user-graduate mr-2"></i>QUẢN LÝ DANH SÁCH HỌC SINH
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Thêm học sinh thủ công hoặc nhập danh sách lớp từ file Excel</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="app.downloadSampleStudentExcel()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-arrow-down"></i> Tải Mẫu DS Học Sinh
+                    </button>
+                    <label class="cursor-pointer px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-file-excel"></i> NHẬP EXCEL HỌC SINH
+                        <input type="file" id="excel-student-input" accept=".xlsx,.xls" class="hidden" onchange="app.handleStudentExcelUpload(event)">
+                    </label>
+                    <button onclick="app.openAddStudentModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-user-plus"></i> THÊM HỌC SINH
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[420px] rounded-2xl border border-slate-700">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-900 text-slate-300 text-xs uppercase sticky top-0">
+                        <tr>
+                            <th class="p-3">Avatar</th>
+                            <th class="p-3">Họ và tên</th>
+                            <th class="p-3">Lớp</th>
+                            <th class="p-3 text-center">Tổng điểm</th>
+                            <th class="p-3 text-center">Đúng / Sai</th>
+                            <th class="p-3 text-center">Tỷ lệ chính xác</th>
+                            <th class="p-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body" class="divide-y divide-slate-800 text-sm bg-slate-900/40">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== 6. LEADERBOARD SCREEN ==================== -->
+        <section id="screen-leaderboard" class="hidden w-full glass-panel rounded-3xl p-6 flex flex-col gap-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4">
+                <div>
+                    <h2 class="font-game text-2xl md:text-4xl font-black text-amber-400">
+                        <i class="fa-solid fa-trophy mr-2"></i>BẢNG VÀNG VINH DANH
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Vinh danh các nhà thông thái nhí có thành tích xuất sắc nhất</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="app.exportLeaderboardCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv"></i> Xuất Kết Quả CSV
+                    </button>
+                    <button onclick="app.resetLeaderboard()" class="px-4 py-2 rounded-xl bg-rose-600/30 hover:bg-rose-600/60 border border-rose-500/50 text-xs font-bold text-rose-200">
+                        Đặt Lại Điểm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top 3 Podium -->
+            <div id="leaderboard-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end pt-4">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Special Awards Badges -->
+            <div id="special-awards-box" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Remaining Students List -->
+            <div id="leaderboard-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== 7. SETTINGS & CAMERA CALIBRATION SCREEN ==================== -->
+        <section id="screen-settings" class="hidden w-full glass-panel rounded-3xl p-6 flex flex-col gap-6">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+                <div>
+                    <h2 class="font-game text-2xl md:text-3xl font-bold text-cyan-300">
+                        <i class="fa-solid fa-sliders mr-2"></i>CÀI ĐẶT & KIỂM TRA WEBCAM AI
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Tùy chỉnh độ nhạy nhận diện nghiêng đầu và luật tính điểm cho lớp học</p>
+                </div>
+                <button onclick="app.saveSettings()" class="btn-3d btn-emerald px-6 py-2.5 rounded-xl font-bold text-sm">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> LƯU CÀI ĐẶT
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Settings Form (7 cols) -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-700">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Góc nghiêng đầu tối thiểu (Độ)</label>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="set-tilt-angle" min="10" max="35" value="20" oninput="document.getElementById('val-tilt-angle').textContent = this.value + '°'" class="flex-1 accent-cyan-400">
+                            <span id="val-tilt-angle" class="font-mono font-bold text-cyan-300 w-10">20°</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Thời gian giữ tư thế (ms)</label>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="set-hold-time" min="300" max="1500" step="100" value="600" oninput="document.getElementById('val-hold-time').textContent = this.value + 'ms'" class="flex-1 accent-cyan-400">
+                            <span id="val-hold-time" class="font-mono font-bold text-cyan-300 w-14">600ms</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Thời gian mỗi câu hỏi (Giây)</label>
+                        <input type="number" id="set-time-limit" min="5" max="60" value="15" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Số câu hỏi mỗi lượt chơi</label>
+                        <input type="number" id="set-q-count" min="3" max="30" value="10" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Điểm mỗi câu đúng</label>
+                        <input type="number" id="set-base-score" min="10" max="1000" step="10" value="100" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Thưởng tốc độ (5 giây đầu)</label>
+                        <input type="number" id="set-speed-bonus" min="0" max="500" step="10" value="50" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Thưởng chuỗi 3 câu đúng</label>
+                        <input type="number" id="set-streak-bonus" min="0" max="500" step="10" value="100" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Chế độ điều khiển</label>
+                        <select id="set-control-mode" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white">
+                            <option value="webcam">Webcam AI + Bàn phím/Chuột</option>
+                            <option value="keyboard">Chỉ Bàn phím / Chuột (Không Webcam)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Right: Live Webcam Test Box (5 cols) -->
+                <div class="lg:col-span-5 bg-slate-900/80 p-5 rounded-2xl border border-slate-700 flex flex-col items-center justify-between">
+                    <div class="w-full flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-cyan-300"><i class="fa-solid fa-camera mr-1"></i> KIỂM TRA WEBCAM</span>
+                        <button onclick="app.initWebcam()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">
+                            Kích Hoạt Camera
+                        </button>
+                    </div>
+
+                    <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border-2 border-slate-600 flex items-center justify-center">
+                        <video id="settings-webcam-video" class="w-full h-full object-cover webcam-mirror" autoplay playsinline muted></video>
+                        <div id="settings-angle-badge" class="absolute top-2 right-2 px-3 py-1 rounded-lg bg-black/70 text-amber-300 font-mono text-sm font-bold">
+                            Góc Roll: 0°
+                        </div>
+                    </div>
+
+                    <div class="w-full mt-3 p-3 rounded-xl bg-slate-800/90 text-xs text-slate-300 space-y-1">
+                        <p class="font-bold text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> HƯỚNG DẪN TƯ THẾ:</p>
+                        <p>• HÃY NGỒI THẲNG VÀ NHÌN VÀO CAMERA.</p>
+                        <p>• Nghiêng đầu sang <b>trái</b> để chọn <b>A</b>.</p>
+                        <p>• Nghiêng đầu sang <b>phải</b> để chọn <b>B</b>.</p>
+                        <p class="text-[11px] text-slate-400 italic pt-1">* Lưu ý: Mô hình AI MediaPipe tải qua CDN nên cần kết nối Internet lần đầu.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Setup Solo / Team Game -->
+    <div id="modal-game-setup" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 md:p-8 relative">
+            <button onclick="app.closeModal('modal-game-setup')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 id="setup-modal-title" class="font-game text-2xl md:text-3xl font-bold text-cyan-300 mb-4">
+                THIẾT LẬP CHƠI CÁ NHÂN
+            </h3>
+
+            <!-- Solo Setup Content -->
+            <div id="setup-solo-content" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Chọn học sinh thi đấu</label>
+                    <div class="flex gap-2">
+                        <select id="setup-student-select" class="flex-1 bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 font-bold text-white">
+                            <!-- Populated dynamically -->
+                        </select>
+                        <button onclick="app.pickRandomStudent()" class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center gap-1.5" title="Chọn ngẫu nhiên">
+                            <i class="fa-solid fa-shuffle"></i> Ngẫu nhiên
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Hoặc nhập nhanh tên học sinh mới</label>
+                    <input type="text" id="setup-quick-student-name" placeholder="Nhập họ và tên học sinh..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 text-white font-semibold">
+                </div>
+            </div>
+
+            <!-- Team Setup Content -->
+            <div id="setup-team-content" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Số lượng đội thi đấu (2 – 4 đội)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="app.setTeamCount(2)" class="team-count-btn py-2 rounded-xl bg-indigo-600 font-bold text-sm border-2 border-cyan-300" data-count="2">2 Đội</button>
+                        <button type="button" onclick="app.setTeamCount(3)" class="team-count-btn py-2 rounded-xl bg-slate-800 font-bold text-sm border-2 border-transparent" data-count="3">3 Đội</button>
+                        <button type="button" onclick="app.setTeamCount(4)" class="team-count-btn py-2 rounded-xl bg-slate-800 font-bold text-sm border-2 border-transparent" data-count="4">4 Đội</button>
+                    </div>
+                </div>
+
+                <div id="team-names-inputs" class="space-y-2.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Grade Filter in Setup -->
+            <div class="mt-4 pt-4 border-t border-slate-700">
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Bộ câu hỏi khối lớp</label>
+                <select id="setup-grade-select" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 font-bold text-cyan-300">
+                    <option value="all">Tất cả khối lớp (Lớp 3 – Lớp 9)</option>
+                    <option value="3">Tin học Lớp 3</option>
+                    <option value="4">Tin học Lớp 4</option>
+                    <option value="5">Tin học Lớp 5</option>
+                    <option value="6">Tin học Lớp 6</option>
+                    <option value="7">Tin học Lớp 7</option>
+                    <option value="8">Tin học Lớp 8</option>
+                    <option value="9">Tin học Lớp 9</option>
+                </select>
+            </div>
+
+            <button onclick="app.startGameFromSetup()" class="btn-3d btn-emerald w-full mt-6 py-4 rounded-2xl font-game text-xl font-bold tracking-wide flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rocket"></i> BẮT ĐẦU THI ĐẤU NGAY!
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 2: Add/Edit Question -->
+    <div id="modal-question-form" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 relative">
+            <button onclick="app.closeModal('modal-question-form')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 id="q-form-title" class="font-game text-2xl font-bold text-emerald-400 mb-4">THÊM CÂU HỎI MỚI</h3>
+            
+            <input type="hidden" id="q-form-id">
+            <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Khối lớp</label>
+                        <select id="q-form-grade" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold">
+                            <option value="3">Lớp 3</option>
+                            <option value="4">Lớp 4</option>
+                            <option value="5">Lớp 5</option>
+                            <option value="6">Lớp 6</option>
+                            <option value="7">Lớp 7</option>
+                            <option value="8">Lớp 8</option>
+                            <option value="9">Lớp 9</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Điểm số</label>
+                        <input type="number" id="q-form-points" value="100" step="10" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Nội dung câu hỏi</label>
+                    <textarea id="q-form-text" rows="2" placeholder="Nhập câu hỏi..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-semibold"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-300 mb-1">Đáp án A (Nghiêng Trái)</label>
+                        <input type="text" id="q-form-a" placeholder="Đáp án A..." class="w-full bg-slate-800 border border-blue-500/50 rounded-xl px-3 py-2 text-white font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-rose-300 mb-1">Đáp án B (Nghiêng Phải)</label>
+                        <input type="text" id="q-form-b" placeholder="Đáp án B..." class="w-full bg-slate-800 border border-rose-500/50 rounded-xl px-3 py-2 text-white font-semibold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-emerald-300 mb-1">Đáp án đúng</label>
+                    <select id="q-form-correct" class="w-full bg-slate-800 border border-emerald-500/50 rounded-xl px-3 py-2 font-bold text-emerald-300">
+                        <option value="A">Đáp án A</option>
+                        <option value="B">Đáp án B</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Giải thích đáp án (Hiển thị sau khi trả lời)</label>
+                    <input type="text" id="q-form-explain" placeholder="Giải thích ngắn gọn..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">
+                </div>
+            </div>
+
+            <button onclick="app.saveQuestionForm()" class="btn-3d btn-emerald w-full mt-5 py-3 rounded-xl font-bold">
+                LƯU CÂU HỎI
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: Excel Import Preview Modal -->
+    <div id="modal-excel-preview" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-4xl w-full p-6 relative flex flex-col max-h-[85vh]">
+            <button onclick="app.closeModal('modal-excel-preview')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="font-game text-2xl font-bold text-emerald-400 mb-2">XEM TRƯỚC DỮ LIỆU EXCEL</h3>
+            <p id="excel-preview-summary" class="text-xs text-slate-300 mb-3"></p>
+            
+            <div class="overflow-auto flex-1 rounded-xl border border-slate-700 mb-4">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="bg-slate-900 text-slate-300 sticky top-0">
+                        <tr>
+                            <th class="p-2.5">Trạng thái</th>
+                            <th class="p-2.5">Câu hỏi</th>
+                            <th class="p-2.5">Đáp án A</th>
+                            <th class="p-2.5">Đáp án B</th>
+                            <th class="p-2.5">Đúng</th>
+                            <th class="p-2.5">Lớp</th>
+                            <th class="p-2.5">Điểm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="excel-preview-tbody" class="divide-y divide-slate-800 bg-slate-900/50"></tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button onclick="app.closeModal('modal-excel-preview')" class="px-5 py-2.5 rounded-xl bg-slate-700 font-bold text-sm">Hủy</button>
+                <button onclick="app.confirmImportExcelQuestions()" class="btn-3d btn-emerald px-6 py-2.5 rounded-xl font-bold text-sm">
+                    XÁC NHẬN NHẬP CÂU HỎI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Add Student Modal -->
+    <div id="modal-add-student" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 relative">
+            <button onclick="app.closeModal('modal-add-student')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="font-game text-2xl font-bold text-purple-400 mb-4">THÊM HỌC SINH MỚI</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Họ và tên học sinh</label>
+                    <input type="text" id="stu-form-name" placeholder="Ví dụ: Trần Minh Khôi" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-white font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Lớp</label>
+                    <input type="text" id="stu-form-class" placeholder="Ví dụ: 5A" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-white font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Chọn Avatar</label>
+                    <div id="avatar-picker" class="flex flex-wrap gap-2">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+            <button onclick="app.saveNewStudent()" class="btn-3d btn-purple w-full mt-5 py-3 rounded-xl font-bold">
+                THÊM VÀO DANH SÁCH
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MediaPipe Tasks Vision & Application Logic -->
+    <script type="module">
+        import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3";
+
+        // Default Rich Informatics Question Bank (Grades 3 to 9)
+        const DEFAULT_QUESTIONS = [
+            { id: 'q1', grade: '3', text: 'Thiết bị nào sau đây dùng để nhập dữ liệu vào máy tính?', a: 'Bàn phím', b: 'Màn hình', correct: 'A', explain: 'Bàn phím dùng để gõ chữ và số nhập dữ liệu vào máy tính.', points: 100 },
+            { id: 'q2', grade: '3', text: 'Bộ phận nào được coi là "bộ não" xử lý thông tin của máy tính?', a: 'Chuột máy tính', b: 'Thân máy (CPU)', correct: 'B', explain: 'Thân máy chứa bộ xử lý (CPU) điều khiển mọi hoạt động của máy tính.', points: 100 },
+            { id: 'q3', grade: '3', text: 'Tư thế ngồi đúng khi sử dụng máy tính giúp bảo vệ bộ phận nào?', a: 'Mắt và cột sống', b: 'Bàn chân', correct: 'A', explain: 'Ngồi thẳng lưng và giữ khoảng cách hợp lý giúp bảo vệ mắt và cột sống.', points: 100 },
+            { id: 'q4', grade: '4', text: 'Phím nào trên bàn phím dùng để gõ chữ in hoa liên tục?', a: 'Caps Lock', b: 'Backspace', correct: 'A', explain: 'Bật đèn Caps Lock cho phép gõ toàn bộ chữ cái in hoa.', points: 100 },
+            { id: 'q5', grade: '4', text: 'Phần mềm nào giúp em tạo bài trình chiếu sinh động?', a: 'Microsoft Word', b: 'Microsoft PowerPoint', correct: 'B', explain: 'PowerPoint là phần mềm chuyên dụng để thiết kế bài trình chiếu.', points: 100 },
+            { id: 'q6', grade: '5', text: 'Trong lập trình Scratch, khối lệnh nào giúp nhân vật lặp lại hành động mãi mãi?', a: 'Liên tục (Forever)', b: 'Đợi 1 giây (Wait)', correct: 'A', explain: 'Vòng lặp Liên tục (Forever) thực hiện các lệnh bên trong không ngừng.', points: 100 },
+            { id: 'q7', grade: '5', text: 'Để tìm kiếm thông tin trên Internet, em sử dụng công cụ nào?', a: 'Máy tìm kiếm (Google)', b: 'Phần mềm vẽ Paint', correct: 'A', explain: 'Google, Bing là các máy tìm kiếm thông tin phổ biến trên Internet.', points: 100 },
+            { id: 'q8', grade: '6', text: 'Đơn vị nhỏ nhất dùng để đo dung lượng thông tin trong máy tính là gì?', a: 'Bit', b: 'Gigabyte', correct: 'A', explain: 'Bit (viết tắt của Binary Digit) là đơn vị nhỏ nhất biểu diễn 0 hoặc 1.', points: 100 },
+            { id: 'q9', grade: '6', text: 'Mạng máy tính toàn cầu kết nối hàng triệu máy tính với nhau gọi là gì?', a: 'Mạng LAN', b: 'Internet', correct: 'B', explain: 'Internet là mạng kết nối các mạng máy tính trên toàn thế giới.', points: 100 },
+            { id: 'q10', grade: '7', text: 'Trong phần mềm bảng tính Excel, công thức luôn bắt đầu bằng dấu gì?', a: 'Dấu bằng (=)', b: 'Dấu cộng (+)', correct: 'A', explain: 'Mọi công thức trong Excel đều bắt đầu bằng dấu =.', points: 100 },
+            { id: 'q11', grade: '7', text: 'Hàm nào dùng để tính tổng các giá trị trong một vùng dữ liệu Excel?', a: 'AVERAGE', b: 'SUM', correct: 'B', explain: 'Hàm =SUM(...) dùng để tính tổng các số.', points: 100 },
+            { id: 'q12', grade: '8', text: 'Hành vi nào sau đây thể hiện văn hóa ứng xử lành mạnh trên mạng xã hội?', a: 'Tôn trọng, lịch sự', b: 'Bình luận xúc phạm', correct: 'A', explain: 'Giao tiếp văn minh, tôn trọng người khác là quy tắc ứng xử trên không gian mạng.', points: 100 },
+            { id: 'q13', grade: '8', text: 'Trong thuật toán, cấu trúc rẽ nhánh thường sử dụng từ khóa nào?', a: 'Nếu ... thì ... (If ... Then)', b: 'Lặp lại (Loop)', correct: 'A', explain: 'Cấu trúc rẽ nhánh kiểm tra điều kiện bằng câu lệnh If ... Then.', points: 100 },
+            { id: 'q14', grade: '9', text: 'Trí tuệ nhân tạo (AI) là lĩnh vực khoa học giúp máy tính có khả năng gì?', a: 'Mô phỏng trí thông minh người', b: 'Chỉ tính toán cộng trừ', correct: 'A', explain: 'AI giúp máy tính học hỏi, suy luận và nhận diện như con người.', points: 100 },
+            { id: 'q15', grade: '9', text: 'Khi sử dụng hình ảnh hoặc bài viết của người khác trên mạng, em cần làm gì?', a: 'Tôn trọng bản quyền, ghi nguồn', b: 'Nhận là của mình', correct: 'A', explain: 'Tôn trọng quyền tác giả là tuân thủ pháp luật và đạo đức số.', points: 100 }
+        ];
+
+        const DEFAULT_STUDENTS = [
+            { id: 's1', name: 'Nguyễn Minh Anh', className: '5A', avatar: '👧', score: 350, correct: 3, wrong: 0 },
+            { id: 's2', name: 'Trần Hoàng Nam', className: '6B', avatar: '🧑‍🚀', score: 250, correct: 2, wrong: 1 },
+            { id: 's3', name: 'Lê Bảo Châu', className: '4C', avatar: '🦊', score: 150, correct: 1, wrong: 2 }
+        ];
+
+        const AVATARS = ['🧑‍🚀', '👧', '👦', '🦊', '🐼', '🦁', '🐯', '🐸', '🤖', '🦄', '🐨', '🐧'];
+
+        const TEAM_PRESETS = [
+            { name: '🔵 ĐỘI PIKACHU', color: 'border-blue-400 bg-blue-500/20', avatar: '⚡' },
+            { name: '🔴 ĐỘI CHARIZARD', color: 'border-rose-400 bg-rose-500/20', avatar: '🔥' },
+            { name: '🟢 ĐỘI BULBASAUR', color: 'border-emerald-400 bg-emerald-500/20', avatar: '🌿' },
+            { name: '🟡 ĐỘI SQUIRTLE', color: 'border-amber-400 bg-amber-500/20', avatar: '💧' }
+        ];
+
+        class HeadMasterApp {
+            constructor() {
+                // Persistent Data via LocalStorage
+                this.questions = JSON.parse(localStorage.getItem('hm_questions')) || DEFAULT_QUESTIONS;
+                this.students = JSON.parse(localStorage.getItem('hm_students')) || DEFAULT_STUDENTS;
+                this.settings = JSON.parse(localStorage.getItem('hm_settings')) || {
+                    tiltAngle: 20,
+                    holdTime: 600,
+                    timeLimit: 15,
+                    questionCount: 10,
+                    baseScore: 100,
+                    speedBonus: 50,
+                    streakBonus: 100,
+                    controlMode: 'webcam'
+                };
+
+                // Audio State
+                this.soundEnabled = true;
+                this.synth = null;
+
+                // Webcam & MediaPipe State
+                this.faceLandmarker = null;
+                this.webcamStream = null;
+                this.webcamReady = false;
+                this.currentRollAngle = 0;
+                this.smoothedRoll = 0;
+
+                // Head Tilt Hold Detection State
+                this.tiltDirection = null; // 'A' | 'B' | null
+                this.tiltStartTime = 0;
+                this.answerLocked = false;
+
+                // Gameplay State
+                this.gameMode = 'solo'; // 'solo' | 'team'
+                this.selectedGrade = 'all';
+                this.gameQuestions = [];
+                this.currentQIndex = 0;
+                this.timerInterval = null;
+                this.timeLeft = 15;
+                this.questionStartTime = 0;
+
+                // Solo Session State
+                this.activeStudent = null;
+                this.sessionScore = 0;
+                this.sessionCorrect = 0;
+                this.sessionWrong = 0;
+                this.sessionStreak = 0;
+
+                // Team Session State
+                this.teamCount = 2;
+                this.teams = [];
+                this.activeTeamIndex = 0;
+
+                // Temp Excel Import Data
+                this.pendingExcelQuestions = [];
+                this.selectedAvatar = AVATARS[0];
+
+                this.init();
+            }
+
+            async init() {
+                this.applySettingsToUI();
+                this.renderQuestionsTable();
+                this.renderStudentsTable();
+                this.renderLeaderboard();
+                this.bindKeyboardEvents();
+                this.initMediaPipe();
+            }
+
+            // ==================== AUDIO ENGINE (Tone.js) ====================
+            initAudio() {
+                if (!this.synth && window.Tone) {
+                    Tone.start();
+                    this.synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+            }
+
+            playSound(type) {
+                if (!this.soundEnabled) return;
+                try {
+                    this.initAudio();
+                    if (!this.synth) return;
+                    const now = Tone.now();
+                    if (type === 'tilt') {
+                        this.synth.triggerAttackRelease('C5', '32n', now);
+                    } else if (type === 'select') {
+                        this.synth.triggerAttackRelease(['E5', 'G5'], '16n', now);
+                    } else if (type === 'correct') {
+                        this.synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+                    } else if (type === 'wrong') {
+                        this.synth.triggerAttackRelease(['E4', 'Eb4', 'D4'], '8n', now);
+                    } else if (type === 'win') {
+                        this.synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6', 'E6'], '4n', now);
+                    }
+                } catch (e) { /* Ignore audio context block before gesture */ }
+            }
+
+            toggleSound() {
+                this.soundEnabled = !this.soundEnabled;
+                const icon = document.getElementById('sound-icon');
+                icon.className = this.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-rose-400';
+                this.showToast(this.soundEnabled ? 'Đã bật âm thanh' : 'Đã tắt âm thanh', 'info');
+            }
+
+            // ==================== WEBCAM & MEDIAPIPE AI ====================
+            async initMediaPipe() {
+                try {
+                    const vision = await FilesetResolver.forVisionTasks(
+                        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+                    );
+                    this.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+                        baseOptions: {
+                            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                            delegate: "GPU"
+                        },
+                        outputFaceBlendshapes: false,
+                        outputFacialTransformationMatrixes: false,
+                        runningMode: "VIDEO",
+                        numFaces: 1
+                    });
+                    await this.initWebcam();
+                } catch (err) {
+                    console.warn("MediaPipe load fallback:", err);
+                    this.setWebcamStatus(false, "Chế độ Bàn phím/Chuột");
+                }
+            }
+
+            async initWebcam() {
+                if (this.settings.controlMode === 'keyboard') {
+                    this.setWebcamStatus(false, "Đã tắt Webcam (Cài đặt)");
+                    return;
+                }
+                try {
+                    if (this.webcamStream) {
+                        this.webcamStream.getTracks().forEach(t => t.stop());
+                    }
+                    this.webcamStream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 640, height: 360, facingMode: "user" },
+                        audio: false
+                    });
+                    const gameVideo = document.getElementById('game-webcam-video');
+                    const setVideo = document.getElementById('settings-webcam-video');
+                    gameVideo.srcObject = this.webcamStream;
+                    setVideo.srcObject = this.webcamStream;
+
+                    gameVideo.onloadeddata = () => {
+                        this.webcamReady = true;
+                        this.setWebcamStatus(true, "Webcam AI Sẵn Sàng");
+                        document.getElementById('no-webcam-overlay').classList.add('hidden');
+                        this.detectHeadLoop();
+                    };
+                } catch (err) {
+                    this.webcamReady = false;
+                    this.setWebcamStatus(false, "Không tìm thấy Webcam");
+                    document.getElementById('no-webcam-overlay').classList.remove('hidden');
+                }
+            }
+
+            setWebcamStatus(isReady, text) {
+                const dot = document.getElementById('cam-dot');
+                const label = document.getElementById('cam-text');
+                dot.className = isReady ? 'w-2.5 h-2.5 rounded-full bg-emerald-400' : 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                label.textContent = text;
+            }
+
+            detectHeadLoop() {
+                const gameVideo = document.getElementById('game-webcam-video');
+                const setVideo = document.getElementById('settings-webcam-video');
+                const activeVideo = !document.getElementById('screen-settings').classList.contains('hidden') ? setVideo : gameVideo;
+
+                if (this.faceLandmarker && this.webcamReady && activeVideo.readyState >= 2) {
+                    const results = this.faceLandmarker.detectForVideo(activeVideo, performance.now());
+                    if (results.faceLandmarks && results.faceLandmarks.length > 0) {
+                        const landmarks = results.faceLandmarks[0];
+                        // Landmark 33: User's Right Eye Outer Corner
+                        // Landmark 263: User's Left Eye Outer Corner
+                        const rightEye = landmarks[33];
+                        const leftEye = landmarks[263];
+
+                        // Calculate Roll angle in image coordinates
+                        // Note: Video is mirrored visually via CSS scaleX(-1).
+                        // In raw unmirrored video: User's Left Eye (263) has higher X than Right Eye (33).
+                        // When user tilts head to their LEFT (left ear toward left shoulder):
+                        // Left eye drops down (higher Y), Right eye goes up (lower Y) -> dy > 0 -> positive angle!
+                        const dx = (leftEye.x - rightEye.x) * activeVideo.videoWidth;
+                        const dy = (leftEye.y - rightEye.y) * activeVideo.videoHeight;
+                        const rawAngle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                        // Low-pass filter (Exponential Moving Average) for anti-jitter
+                        this.smoothedRoll = this.smoothedRoll * 0.65 + rawAngle * 0.35;
+                        this.currentRollAngle = Math.round(this.smoothedRoll);
+
+                        this.updateTiltUI(this.currentRollAngle);
+                    }
+                }
+                requestAnimationFrame(() => this.detectHeadLoop());
+            }
+
+            updateTiltUI(angle) {
+                // Update Settings badge
+                const setBadge = document.getElementById('settings-angle-badge');
+                if (setBadge) setBadge.textContent = `Góc Roll: ${angle}°`;
+
+                // Update Gameplay UI
+                const angleDisplay = document.getElementById('tilt-angle-display');
+                if (angleDisplay) angleDisplay.textContent = `Góc nghiêng: ${angle}°`;
+
+                // Robot Head Mirrors User's Tilt!
+                // Positive angle = user tilts left (screen left) -> SVG rotates counter-clockwise (-angle)
+                const robotHead = document.getElementById('robot-head-group');
+                if (robotHead) {
+                    const clamped = Math.max(-35, Math.min(35, angle));
+                    robotHead.style.transform = `rotate(${-clamped}deg)`;
+                }
+
+                // Update horizontal indicator dot (-40 deg to +40 deg mapped to 0% to 100%)
+                // Positive angle = Left (0%), Negative angle = Right (100%)
+                const dot = document.getElementById('tilt-indicator-dot');
+                if (dot) {
+                    const norm = Math.max(-40, Math.min(40, angle));
+                    const percent = 50 - (norm / 40) * 50;
+                    dot.style.left = `calc(${percent}% - 8px)`;
+                }
+
+                // Process Answer Selection if in active game screen
+                if (document.getElementById('screen-game').classList.contains('hidden') || this.answerLocked) {
+                    return;
+                }
+
+                const threshold = Number(this.settings.tiltAngle);
+                const holdRequired = Number(this.settings.holdTime);
+                const cardA = document.getElementById('card-answer-A');
+                const cardB = document.getElementById('card-answer-B');
+                const holdContainer = document.getElementById('hold-progress-container');
+                const holdBar = document.getElementById('hold-progress-bar');
+
+                let detectedDir = null;
+                if (angle >= threshold) {
+                    detectedDir = 'A'; // Tilted Left
+                } else if (angle <= -threshold) {
+                    detectedDir = 'B'; // Tilted Right
+                }
+
+                if (detectedDir) {
+                    if (this.tiltDirection !== detectedDir) {
+                        this.tiltDirection = detectedDir;
+                        this.tiltStartTime = performance.now();
+                        this.playSound('tilt');
+                    }
+
+                    // Highlight corresponding card
+                    cardA.classList.toggle('answer-tilting', detectedDir === 'A');
+                    cardB.classList.toggle('answer-tilting', detectedDir === 'B');
+
+                    // Update Hold Bar
+                    const elapsed = performance.now() - this.tiltStartTime;
+                    const pct = Math.min(100, (elapsed / holdRequired) * 100);
+                    holdContainer.classList.remove('hidden');
+                    holdBar.style.width = `${pct}%`;
+
+                    if (elapsed >= holdRequired) {
+                        holdContainer.classList.add('hidden');
+                        this.submitAnswer(detectedDir);
+                    }
+                } else {
+                    this.tiltDirection = null;
+                    cardA.classList.remove('answer-tilting');
+                    cardB.classList.remove('answer-tilting');
+                    holdContainer.classList.add('hidden');
+                    holdBar.style.width = '0%';
+                }
+            }
+
+            // ==================== NAVIGATION & MODALS ====================
+            navigate(screenId) {
+                const screens = ['home', 'game', 'result', 'questions', 'students', 'leaderboard', 'settings'];
+                screens.forEach(s => {
+                    document.getElementById(`screen-${s}`).classList.add('hidden');
+                });
+                document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+
+                if (screenId !== 'game') {
+                    clearInterval(this.timerInterval);
+                }
+                if (screenId === 'leaderboard') this.renderLeaderboard();
+                if (screenId === 'questions') this.renderQuestionsTable();
+                if (screenId === 'students') this.renderStudentsTable();
+            }
+
+            openModal(id) {
+                document.getElementById(id).classList.remove('hidden');
+            }
+
+            closeModal(id) {
+                document.getElementById(id).classList.add('hidden');
+            }
+
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-600 border-emerald-400',
+                    error: 'bg-rose-600 border-rose-400',
+                    info: 'bg-indigo-600 border-indigo-400'
+                };
+                toast.className = `${colors[type] || colors.info} border-2 text-white px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-2 transition-all transform translate-y-0`;
+                toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            setSelectedGrade(grade) {
+                this.selectedGrade = grade;
+                document.getElementById('home-grade-select').value = grade;
+                document.getElementById('setup-grade-select').value = grade;
+            }
+
+            // ==================== GAME SETUP & FLOW ====================
+            openSetupModal(mode) {
+                this.initAudio();
+                this.gameMode = mode;
+                const title = document.getElementById('setup-modal-title');
+                const soloBox = document.getElementById('setup-solo-content');
+                const teamBox = document.getElementById('setup-team-content');
+
+                if (mode === 'solo') {
+                    title.textContent = '1. THIẾT LẬP CHƠI CÁ NHÂN';
+                    soloBox.classList.remove('hidden');
+                    teamBox.classList.add('hidden');
+                    this.populateStudentSelect();
+                } else {
+                    title.textContent = '2. THIẾT LẬP THI ĐẤU THEO ĐỘI';
+                    soloBox.classList.add('hidden');
+                    teamBox.classList.remove('hidden');
+                    this.setTeamCount(this.teamCount);
+                }
+
+                document.getElementById('setup-grade-select').value = this.selectedGrade;
+                this.openModal('modal-game-setup');
+            }
+
+            populateStudentSelect() {
+                const select = document.getElementById('setup-student-select');
+                select.innerHTML = this.students.map(s => 
+                    `<option value="${s.id}">${s.avatar} ${s.name} (Lớp ${s.className})</option>`
+                ).join('');
+            }
+
+            pickRandomStudent() {
+                if (this.students.length === 0) return;
+                const randIdx = Math.floor(Math.random() * this.students.length);
+                document.getElementById('setup-student-select').selectedIndex = randIdx;
+                this.playSound('select');
+                this.showToast(`Đã chọn ngẫu nhiên: ${this.students[randIdx].name}`, 'info');
+            }
+
+            setTeamCount(count) {
+                this.teamCount = count;
+                document.querySelectorAll('.team-count-btn').forEach(btn => {
+                    const isSelected = Number(btn.dataset.count) === count;
+                    btn.className = isSelected 
+                        ? 'team-count-btn py-2 rounded-xl bg-indigo-600 font-bold text-sm border-2 border-cyan-300'
+                        : 'team-count-btn py-2 rounded-xl bg-slate-800 font-bold text-sm border-2 border-transparent';
+                });
+
+                const container = document.getElementById('team-names-inputs');
+                container.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    const preset = TEAM_PRESETS[i];
+                    container.innerHTML += `
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">${preset.avatar}</span>
+                            <input type="text" id="team-name-input-${i}" value="${preset.name}" class="flex-1 bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white text-sm">
+                        </div>
+                    `;
+                }
+            }
+
+            startGameFromSetup() {
+                const grade = document.getElementById('setup-grade-select').value;
+                this.setSelectedGrade(grade);
+
+                // Filter and shuffle questions
+                let pool = grade === 'all' 
+                    ? [...this.questions] 
+                    : this.questions.filter(q => String(q.grade) === String(grade));
+
+                if (pool.length === 0) {
+                    this.showToast('Không có câu hỏi nào cho khối lớp này!', 'error');
+                    return;
+                }
+
+                // Shuffle
+                pool.sort(() => Math.random() - 0.5);
+                this.gameQuestions = pool.slice(0, Number(this.settings.questionCount));
+                this.currentQIndex = 0;
+
+                if (this.gameMode === 'solo') {
+                    const quickName = document.getElementById('setup-quick-student-name').value.trim();
+                    if (quickName) {
+                        const newStu = {
+                            id: 's_' + Date.now(),
+                            name: quickName,
+                            className: grade === 'all' ? 'Tin Học' : `${grade}A`,
+                            avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+                            score: 0, correct: 0, wrong: 0
+                        };
+                        this.students.push(newStu);
+                        this.saveData();
+                        this.activeStudent = newStu;
+                        document.getElementById('setup-quick-student-name').value = '';
+                    } else {
+                        const stuId = document.getElementById('setup-student-select').value;
+                        this.activeStudent = this.students.find(s => s.id === stuId) || this.students[0];
+                    }
+                    this.sessionScore = 0;
+                    this.sessionCorrect = 0;
+                    this.sessionWrong = 0;
+                    this.sessionStreak = 0;
+                } else {
+                    // Setup Teams
+                    this.teams = [];
+                    for (let i = 0; i < this.teamCount; i++) {
+                        const nameInput = document.getElementById(`team-name-input-${i}`).value.trim() || TEAM_PRESETS[i].name;
+                        this.teams.push({
+                            name: nameInput,
+                            avatar: TEAM_PRESETS[i].avatar,
+                            color: TEAM_PRESETS[i].color,
+                            score: 0,
+                            correct: 0,
+                            streak: 0
+                        });
+                    }
+                    this.activeTeamIndex = 0;
+                }
+
+                this.closeModal('modal-game-setup');
+                this.navigate('game');
+                this.loadCurrentQuestion();
+            }
+
+            loadCurrentQuestion() {
+                const q = this.gameQuestions[this.currentQIndex];
+                this.answerLocked = false;
+                this.tiltDirection = null;
+
+                // Reset Card Styles
+                const cardA = document.getElementById('card-answer-A');
+                const cardB = document.getElementById('card-answer-B');
+                cardA.className = 'answer-card answer-card-a rounded-3xl p-6 md:p-8 flex items-center gap-5 text-left relative overflow-hidden cursor-pointer';
+                cardB.className = 'answer-card answer-card-b rounded-3xl p-6 md:p-8 flex items-center gap-5 text-left relative overflow-hidden cursor-pointer';
+                document.getElementById('game-feedback-overlay').classList.add('hidden');
+                document.getElementById('hold-progress-container').classList.add('hidden');
+
+                // Update HUD
+                const total = this.gameQuestions.length;
+                const curNum = String(this.currentQIndex + 1).padStart(2, '0');
+                const totNum = String(total).padStart(2, '0');
+                document.getElementById('game-q-counter').textContent = `CÂU ${curNum}/${totNum}`;
+                document.getElementById('game-q-badge').textContent = `Tin học Lớp ${q.grade}`;
+                document.getElementById('game-progress-bar').style.width = `${((this.currentQIndex + 1) / total) * 100}%`;
+
+                // Update Active Player/Team Info
+                if (this.gameMode === 'solo') {
+                    document.getElementById('game-player-avatar').textContent = this.activeStudent.avatar;
+                    document.getElementById('game-player-name').textContent = `${this.activeStudent.name} (${this.activeStudent.className})`;
+                    document.getElementById('game-score').textContent = this.sessionScore;
+                    document.getElementById('game-streak-count').textContent = this.sessionStreak;
+                } else {
+                    const team = this.teams[this.activeTeamIndex];
+                    document.getElementById('game-player-avatar').textContent = team.avatar;
+                    document.getElementById('game-player-name').textContent = team.name;
+                    document.getElementById('game-score').textContent = team.score;
+                    document.getElementById('game-streak-count').textContent = team.streak;
+                }
+
+                // Auto-adjust Question Font Size based on text length
+                const qTextEl = document.getElementById('game-question-text');
+                qTextEl.textContent = q.text;
+                if (q.text.length > 90) {
+                    qTextEl.className = 'font-extrabold text-xl sm:text-2xl md:text-3xl leading-snug text-white drop-shadow-md mt-2';
+                } else if (q.text.length > 55) {
+                    qTextEl.className = 'font-extrabold text-2xl sm:text-3xl md:text-4xl leading-snug text-white drop-shadow-md mt-2';
+                } else {
+                    qTextEl.className = 'font-extrabold text-3xl sm:text-4xl md:text-[42px] leading-snug text-white drop-shadow-md mt-2';
+                }
+
+                document.getElementById('game-option-a').textContent = q.a;
+                document.getElementById('game-option-b').textContent = q.b;
+
+                // Start Countdown Timer
+                this.timeLeft = Number(this.settings.timeLimit);
+                this.questionStartTime = performance.now();
+                document.getElementById('game-timer').textContent = this.timeLeft;
+                document.getElementById('game-timer').classList.remove('text-rose-400');
+
+                clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    const timerEl = document.getElementById('game-timer');
+                    timerEl.textContent = this.timeLeft;
+                    if (this.timeLeft <= 5) {
+                        timerEl.classList.add('text-rose-400');
+                    }
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.submitAnswer(null); // Time out
+                    }
+                }, 1000);
+            }
+
+            manualSelectAnswer(choice) {
+                if (this.answerLocked) return;
+                this.submitAnswer(choice);
+            }
+
+            submitAnswer(choice) {
+                if (this.answerLocked) return;
+                this.answerLocked = true;
+                clearInterval(this.timerInterval);
+
+                const q = this.gameQuestions[this.currentQIndex];
+                const isCorrect = choice === q.correct;
+                const timeTakenSec = (performance.now() - this.questionStartTime) / 1000;
+
+                const cardA = document.getElementById('card-answer-A');
+                const cardB = document.getElementById('card-answer-B');
+                const overlay = document.getElementById('game-feedback-overlay');
+                const fbIcon = document.getElementById('feedback-icon');
+                const fbTitle = document.getElementById('feedback-title');
+                const fbSub = document.getElementById('feedback-sub');
+
+                // Highlight Correct / Wrong cards
+                if (q.correct === 'A') {
+                    cardA.classList.add('answer-correct');
+                    cardB.classList.add('answer-wrong');
+                } else {
+                    cardB.classList.add('answer-correct');
+                    cardA.classList.add('answer-wrong');
+                }
+
+                if (isCorrect) {
+                    this.playSound('correct');
+                    if (window.confetti) {
+                        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                    }
+
+                    // Calculate Score
+                    let earned = Number(q.points) || Number(this.settings.baseScore);
+                    let bonusText = '';
+                    if (timeTakenSec <= 5) {
+                        earned += Number(this.settings.speedBonus);
+                        bonusText += ` (+${this.settings.speedBonus} tốc độ)`;
+                    }
+
+                    if (this.gameMode === 'solo') {
+                        this.sessionStreak++;
+                        if (this.sessionStreak > 0 && this.sessionStreak % 3 === 0) {
+                            earned += Number(this.settings.streakBonus);
+                            bonusText += ` (+${this.settings.streakBonus} chuỗi 3 câu!)`;
+                        }
+                        this.sessionScore += earned;
+                        this.sessionCorrect++;
+                        document.getElementById('game-score').textContent = this.sessionScore;
+                        document.getElementById('game-streak-count').textContent = this.sessionStreak;
+                    } else {
+                        const team = this.teams[this.activeTeamIndex];
+                        team.streak++;
+                        if (team.streak > 0 && team.streak % 3 === 0) {
+                            earned += Number(this.settings.streakBonus);
+                            bonusText += ` (+${this.settings.streakBonus} chuỗi 3 câu!)`;
+                        }
+                        team.score += earned;
+                        team.correct++;
+                        document.getElementById('game-score').textContent = team.score;
+                        document.getElementById('game-streak-count').textContent = team.streak;
+                    }
+
+                    fbIcon.textContent = '🎉';
+                    fbTitle.textContent = 'CHÍNH XÁC! BẠN QUÁ THÔNG MINH!';
+                    fbTitle.className = 'font-game text-2xl md:text-4xl font-black text-emerald-400 mb-1';
+                    fbSub.textContent = `+${earned} điểm${bonusText}. ${q.explain || ''}`;
+                } else {
+                    this.playSound('wrong');
+                    if (this.gameMode === 'solo') {
+                        this.sessionWrong++;
+                        this.sessionStreak = 0;
+                        document.getElementById('game-streak-count').textContent = 0;
+                    } else {
+                        this.teams[this.activeTeamIndex].streak = 0;
+                        document.getElementById('game-streak-count').textContent = 0;
+                    }
+
+                    fbIcon.textContent = choice === null ? '⏰' : '😅';
+                    fbTitle.textContent = choice === null ? 'HẾT GIỜ RỒI!' : 'RẤT TIẾC! HÃY CỐ GẮNG Ở CÂU TIẾP THEO!';
+                    fbTitle.className = 'font-game text-2xl md:text-4xl font-black text-rose-400 mb-1';
+                    const rightText = q.correct === 'A' ? `A. ${q.a}` : `B. ${q.b}`;
+                    fbSub.textContent = `Đáp án đúng là: ${rightText}. ${q.explain || ''}`;
+                }
+
+                overlay.classList.remove('hidden');
+
+                // Auto advance after 2.2 seconds
+                setTimeout(() => {
+                    this.currentQIndex++;
+                    if (this.currentQIndex < this.gameQuestions.length) {
+                        if (this.gameMode === 'team') {
+                            this.activeTeamIndex = (this.activeTeamIndex + 1) % this.teams.length;
+                        }
+                        this.loadCurrentQuestion();
+                    } else {
+                        this.finishGame();
+                    }
+                }, 2200);
+            }
+
+            finishGame() {
+                this.playSound('win');
+                if (window.confetti) {
+                    confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+                }
+
+                const soloBox = document.getElementById('result-solo-box');
+                const teamBox = document.getElementById('result-team-box');
+
+                if (this.gameMode === 'solo') {
+                    soloBox.classList.remove('hidden');
+                    teamBox.classList.add('hidden');
+
+                    // Update persistent student stats
+                    this.activeStudent.score += this.sessionScore;
+                    this.activeStudent.correct += this.sessionCorrect;
+                    this.activeStudent.wrong += this.sessionWrong;
+                    this.saveData();
+
+                    const totalQ = this.sessionCorrect + this.sessionWrong;
+                    const acc = totalQ > 0 ? Math.round((this.sessionCorrect / totalQ) * 100) : 0;
+                    let badge = '🏅 Nhà Thông Thái Tập Sự';
+                    if (acc >= 90) badge = '👑 Siêu Trí Tuệ Tin Học';
+                    else if (acc >= 70) badge = '🚀 Chiến Binh Công Nghệ';
+
+                    document.getElementById('res-avatar').textContent = this.activeStudent.avatar;
+                    document.getElementById('res-name').textContent = `${this.activeStudent.name} – Lớp ${this.activeStudent.className}`;
+                    document.getElementById('res-badge').textContent = badge;
+                    document.getElementById('res-score').textContent = this.sessionScore;
+                    document.getElementById('res-correct').textContent = this.sessionCorrect;
+                    document.getElementById('res-wrong').textContent = this.sessionWrong;
+                    document.getElementById('res-accuracy').textContent = `${acc}%`;
+                } else {
+                    soloBox.classList.add('hidden');
+                    teamBox.classList.remove('hidden');
+
+                    const sortedTeams = [...this.teams].sort((a, b) => b.score - a.score);
+                    teamBox.innerHTML = sortedTeams.map((t, idx) => `
+                        <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-900/90 border-2 ${idx === 0 ? 'border-amber-400' : 'border-slate-700'}">
+                            <div class="flex items-center gap-3">
+                                <span class="font-game text-2xl font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</span>
+                                <span class="text-3xl">${t.avatar}</span>
+                                <div>
+                                    <div class="font-extrabold text-lg text-white">${t.name}</div>
+                                    <div class="text-xs text-slate-400">Trả lời đúng: ${t.correct} câu</div>
+                                </div>
+                            </div>
+                            <div class="font-game text-3xl font-black text-amber-300">${t.score} đ</div>
+                        </div>
+                    `).join('');
+                }
+
+                this.navigate('result');
+            }
+
+            replayLastMode() {
+                this.openSetupModal(this.gameMode);
+            }
+
+            confirmQuitGame() {
+                clearInterval(this.timerInterval);
+                this.navigate('home');
+            }
+
+            // ==================== KEYBOARD FALLBACK CONTROLS ====================
+            bindKeyboardEvents() {
+                window.addEventListener('keydown', (e) => {
+                    if (document.getElementById('screen-game').classList.contains('hidden')) return;
+                    if (this.answerLocked) return;
+
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.manualSelectAnswer('A');
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        this.manualSelectAnswer('B');
+                    }
+                });
+            }
+
+            // ==================== QUESTION MANAGEMENT & EXCEL ====================
+            renderQuestionsTable() {
+                const filter = document.getElementById('filter-q-grade').value;
+                const filtered = filter === 'all' 
+                    ? this.questions 
+                    : this.questions.filter(q => String(q.grade) === String(filter));
+
+                document.getElementById('total-questions-count').textContent = filtered.length;
+                const tbody = document.getElementById('questions-table-body');
+                tbody.innerHTML = filtered.map(q => `
+                    <tr class="hover:bg-slate-800/60 transition">
+                        <td class="p-3 font-bold text-cyan-300">Lớp ${q.grade}</td>
+                        <td class="p-3 font-semibold text-white max-w-md">${q.text}</td>
+                        <td class="p-3 text-blue-300">${q.a}</td>
+                        <td class="p-3 text-rose-300">${q.b}</td>
+                        <td class="p-3 text-center">
+                            <span class="px-2.5 py-1 rounded-lg font-black text-xs ${q.correct === 'A' ? 'bg-blue-500/30 text-blue-300' : 'bg-rose-500/30 text-rose-300'}">${q.correct}</span>
+                        </td>
+                        <td class="p-3 text-center font-bold text-amber-300">${q.points || 100}</td>
+                        <td class="p-3 text-right space-x-2">
+                            <button onclick="app.openQuestionFormModal('${q.id}')" class="text-cyan-400 hover:text-cyan-200"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="app.deleteQuestion('${q.id}')" class="text-rose-400 hover:text-rose-200"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            openQuestionFormModal(id = null) {
+                document.getElementById('q-form-id').value = id || '';
+                if (id) {
+                    const q = this.questions.find(item => item.id === id);
+                    document.getElementById('q-form-title').textContent = 'CHỈNH SỬA CÂU HỎI';
+                    document.getElementById('q-form-grade').value = q.grade;
+                    document.getElementById('q-form-points').value = q.points || 100;
+                    document.getElementById('q-form-text').value = q.text;
+                    document.getElementById('q-form-a').value = q.a;
+                    document.getElementById('q-form-b').value = q.b;
+                    document.getElementById('q-form-correct').value = q.correct;
+                    document.getElementById('q-form-explain').value = q.explain || '';
+                } else {
+                    document.getElementById('q-form-title').textContent = 'THÊM CÂU HỎI MỚI';
+                    document.getElementById('q-form-text').value = '';
+                    document.getElementById('q-form-a').value = '';
+                    document.getElementById('q-form-b').value = '';
+                    document.getElementById('q-form-explain').value = '';
+                }
+                this.openModal('modal-question-form');
+            }
+
+            saveQuestionForm() {
+                const id = document.getElementById('q-form-id').value;
+                const grade = document.getElementById('q-form-grade').value;
+                const points = Number(document.getElementById('q-form-points').value) || 100;
+                const text = document.getElementById('q-form-text').value.trim();
+                const a = document.getElementById('q-form-a').value.trim();
+                const b = document.getElementById('q-form-b').value.trim();
+                const correct = document.getElementById('q-form-correct').value;
+                const explain = document.getElementById('q-form-explain').value.trim();
+
+                if (!text || !a || !b) {
+                    this.showToast('Vui lòng nhập đầy đủ câu hỏi và 2 đáp án!', 'error');
+                    return;
+                }
+
+                if (id) {
+                    const idx = this.questions.findIndex(q => q.id === id);
+                    if (idx !== -1) {
+                        this.questions[idx] = { id, grade, points, text, a, b, correct, explain };
+                    }
+                } else {
+                    this.questions.unshift({
+                        id: 'q_' + Date.now(),
+                        grade, points, text, a, b, correct, explain
+                    });
+                }
+
+                this.saveData();
+                this.renderQuestionsTable();
+                this.closeModal('modal-question-form');
+                this.showToast('Đã lưu câu hỏi thành công!');
+            }
+
+            deleteQuestion(id) {
+                this.questions = this.questions.filter(q => q.id !== id);
+                this.saveData();
+                this.renderQuestionsTable();
+                this.showToast('Đã xóa câu hỏi', 'info');
+            }
+
+            downloadSampleQuestionExcel() {
+                const sampleData = [
+                    { 'Câu hỏi': 'Thiết bị nào dùng để nhập dữ liệu?', 'Đáp án A': 'Bàn phím', 'Đáp án B': 'Màn hình', 'Đáp án đúng': 'A', 'Lớp': 3, 'Điểm': 100, 'Giải thích': 'Bàn phím là thiết bị nhập chuẩn.' },
+                    { 'Câu hỏi': 'Internet là gì?', 'Đáp án A': 'Mạng máy tính toàn cầu', 'Đáp án B': 'Phần mềm soạn thảo', 'Đáp án đúng': 'A', 'Lớp': 4, 'Điểm': 100, 'Giải thích': 'Internet kết nối hàng triệu máy tính.' }
+                ];
+                const ws = XLSX.utils.json_to_sheet(sampleData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'CauHoiMau');
+                XLSX.writeFile(wb, 'Mau_Cau_Hoi_HeadMaster.xlsx');
+            }
+
+            exportQuestionsToExcel() {
+                const exportData = this.questions.map(q => ({
+                    'Câu hỏi': q.text,
+                    'Đáp án A': q.a,
+                    'Đáp án B': q.b,
+                    'Đáp án đúng': q.correct,
+                    'Lớp': Number(q.grade),
+                    'Điểm': Number(q.points || 100),
+                    'Giải thích': q.explain || ''
+                }));
+                const ws = XLSX.utils.json_to_sheet(exportData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'DanhSachCauHoi');
+                XLSX.writeFile(wb, 'Danh_Sach_Cau_Hoi_HeadMaster.xlsx');
+                this.showToast('Đã xuất danh sách câu hỏi ra file Excel!');
+            }
+
+            handleQuestionExcelUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(firstSheet);
+
+                        this.pendingExcelQuestions = [];
+                        const tbody = document.getElementById('excel-preview-tbody');
+                        tbody.innerHTML = '';
+
+                        let validCount = 0;
+                        rows.forEach((row, index) => {
+                            const text = String(row['Câu hỏi'] || row['Cau hoi'] || '').trim();
+                            const a = String(row['Đáp án A'] || row['Dap an A'] || '').trim();
+                            const b = String(row['Đáp án B'] || row['Dap an B'] || '').trim();
+                            const correctRaw = String(row['Đáp án đúng'] || row['Dap an dung'] || '').trim().toUpperCase();
+                            const grade = String(row['Lớp'] || row['Lop'] || '3').trim();
+                            const points = Number(row['Điểm'] || row['Diem'] || 100);
+                            const explain = String(row['Giải thích'] || '').trim();
+
+                            const isValid = text && a && b && (correctRaw === 'A' || correctRaw === 'B');
+                            if (isValid) {
+                                validCount++;
+                                this.pendingExcelQuestions.push({
+                                    id: 'q_xl_' + Date.now() + '_' + index,
+                                    text, a, b, correct: correctRaw, grade, points, explain
+                                });
+                            }
+
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td class="p-2.5 font-bold ${isValid ? 'text-emerald-400' : 'text-rose-400'}">
+                                        ${isValid ? '✔ Hợp lệ' : '✖ Thiếu dữ liệu'}
+                                    </td>
+                                    <td class="p-2.5 text-white">${text || '(Trống)'}</td>
+                                    <td class="p-2.5 text-blue-300">${a || '(Trống)'}</td>
+                                    <td class="p-2.5 text-rose-300">${b || '(Trống)'}</td>
+                                    <td class="p-2.5 font-bold">${correctRaw || '?'}</td>
+                                    <td class="p-2.5">${grade}</td>
+                                    <td class="p-2.5">${points}</td>
+                                </tr>
+                            `;
+                        });
+
+                        document.getElementById('excel-preview-summary').textContent = 
+                            `Tìm thấy ${rows.length} dòng dữ liệu. Có ${validCount} câu hỏi hợp lệ sẵn sàng nhập.`;
+                        this.openModal('modal-excel-preview');
+                    } catch (err) {
+                        this.showToast('Lỗi đọc file Excel! Vui lòng kiểm tra định dạng.', 'error');
+                    }
+                    event.target.value = '';
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            confirmImportExcelQuestions() {
+                if (this.pendingExcelQuestions.length === 0) {
+                    this.showToast('Không có câu hỏi hợp lệ nào để nhập!', 'error');
+                    return;
+                }
+                this.questions = [...this.pendingExcelQuestions, ...this.questions];
+                this.saveData();
+                this.renderQuestionsTable();
+                this.closeModal('modal-excel-preview');
+                this.showToast(`Đã nhập thành công ${this.pendingExcelQuestions.length} câu hỏi!`);
+            }
+
+            // ==================== STUDENT MANAGEMENT & EXCEL ====================
+            renderStudentsTable() {
+                const tbody = document.getElementById('students-table-body');
+                tbody.innerHTML = this.students.map(s => {
+                    const total = s.correct + s.wrong;
+                    const acc = total > 0 ? Math.round((s.correct / total) * 100) : 0;
+                    return `
+                        <tr class="hover:bg-slate-800/60 transition">
+                            <td class="p-3 text-2xl">${s.avatar}</td>
+                            <td class="p-3 font-bold text-white">${s.name}</td>
+                            <td class="p-3 text-cyan-300 font-semibold">${s.className}</td>
+                            <td class="p-3 text-center font-game text-lg font-bold text-amber-400">${s.score}</td>
+                            <td class="p-3 text-center">
+                                <span class="text-emerald-400 font-bold">${s.correct}</span> / <span class="text-rose-400 font-bold">${s.wrong}</span>
+                            </td>
+                            <td class="p-3 text-center font-bold text-cyan-300">${acc}%</td>
+                            <td class="p-3 text-right">
+                                <button onclick="app.deleteStudent('${s.id}')" class="text-rose-400 hover:text-rose-200"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            openAddStudentModal() {
+                document.getElementById('stu-form-name').value = '';
+                document.getElementById('stu-form-class').value = '';
+                const picker = document.getElementById('avatar-picker');
+                picker.innerHTML = AVATARS.map(av => `
+                    <button type="button" onclick="app.selectStudentAvatar('${av}', this)" class="av-btn text-2xl p-2 rounded-xl bg-slate-800 border-2 ${av === this.selectedAvatar ? 'border-amber-400' : 'border-transparent'}">${av}</button>
+                `).join('');
+                this.openModal('modal-add-student');
+            }
+
+            selectStudentAvatar(av, btnEl) {
+                this.selectedAvatar = av;
+                document.querySelectorAll('.av-btn').forEach(b => b.classList.replace('border-amber-400', 'border-transparent'));
+                btnEl.classList.replace('border-transparent', 'border-amber-400');
+            }
+
+            saveNewStudent() {
+                const name = document.getElementById('stu-form-name').value.trim();
+                const className = document.getElementById('stu-form-class').value.trim() || 'Tin Học';
+                if (!name) {
+                    this.showToast('Vui lòng nhập họ và tên học sinh!', 'error');
+                    return;
+                }
+                this.students.push({
+                    id: 's_' + Date.now(),
+                    name,
+                    className,
+                    avatar: this.selectedAvatar,
+                    score: 0, correct: 0, wrong: 0
+                });
+                this.saveData();
+                this.renderStudentsTable();
+                this.closeModal('modal-add-student');
+                this.showToast(`Đã thêm học sinh ${name}!`);
+            }
+
+            deleteStudent(id) {
+                this.students = this.students.filter(s => s.id !== id);
+                this.saveData();
+                this.renderStudentsTable();
+            }
+
+            downloadSampleStudentExcel() {
+                const data = [
+                    { 'Họ và tên': 'Phạm Gia Huy', 'Lớp': '5A' },
+                    { 'Họ và tên': 'Đỗ Khánh Linh', 'Lớp': '5A' }
+                ];
+                const ws = XLSX.utils.json_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'DanhSachHocSinh');
+                XLSX.writeFile(wb, 'Mau_Danh_Sach_Hoc_Sinh.xlsx');
+            }
+
+            handleStudentExcelUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const wb = XLSX.read(data, { type: 'array' });
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                        let added = 0;
+                        rows.forEach((r, idx) => {
+                            const name = String(r['Họ và tên'] || r['Ho va ten'] || '').trim();
+                            const className = String(r['Lớp'] || r['Lop'] || 'Tin Học').trim();
+                            if (name) {
+                                this.students.push({
+                                    id: 's_xl_' + Date.now() + '_' + idx,
+                                    name,
+                                    className,
+                                    avatar: AVATARS[idx % AVATARS.length],
+                                    score: 0, correct: 0, wrong: 0
+                                });
+                                added++;
+                            }
+                        });
+                        this.saveData();
+                        this.renderStudentsTable();
+                        this.showToast(`Đã nhập ${added} học sinh từ file Excel!`);
+                    } catch (err) {
+                        this.showToast('Lỗi đọc file Excel học sinh!', 'error');
+                    }
+                    event.target.value = '';
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            // ==================== LEADERBOARD & CSV EXPORT ====================
+            renderLeaderboard() {
+                const sorted = [...this.students].sort((a, b) => b.score - a.score);
+                const podium = document.getElementById('leaderboard-podium');
+                const list = document.getElementById('leaderboard-list');
+                const awardsBox = document.getElementById('special-awards-box');
+
+                const top3 = [sorted[1], sorted[0], sorted[2]]; // Order: 2nd, 1st, 3rd for visual podium
+                const ranks = [
+                    { rank: 2, medal: '🥈 HẠNG 2', height: 'h-40', border: 'border-slate-300', bg: 'from-slate-600/40 to-slate-800/80' },
+                    { rank: 1, medal: '🥇 HẠNG 1', height: 'h-52', border: 'border-amber-400', bg: 'from-amber-500/30 to-slate-800/90' },
+                    { rank: 3, medal: '🥉 HẠNG 3', height: 'h-36', border: 'border-orange-500', bg: 'from-orange-700/30 to-slate-800/80' }
+                ];
+
+                podium.innerHTML = top3.map((stu, idx) => {
+                    const meta = ranks[idx];
+                    if (!stu) return `<div class="rounded-2xl bg-slate-900/40 border border-slate-800 ${meta.height} flex items-center justify-center text-slate-600 font-bold">Chưa có</div>`;
+                    return `
+                        <div class="rounded-3xl bg-gradient-to-b ${meta.bg} border-2 ${meta.border} p-4 flex flex-col items-center justify-end text-center shadow-xl ${meta.rank === 1 ? 'md:-translate-y-2' : ''}">
+                            <div class="text-4xl mb-1">${stu.avatar}</div>
+                            <div class="font-extrabold text-xs px-3 py-0.5 rounded-full bg-black/40 text-amber-300 mb-1">${meta.medal}</div>
+                            <div class="font-bold text-base md:text-lg text-white line-clamp-1">${stu.name}</div>
+                            <div class="text-xs text-slate-300">Lớp ${stu.className} • Đúng ${stu.correct} câu</div>
+                            <div class="font-game text-2xl md:text-3xl font-black text-amber-400 mt-1">${stu.score} đ</div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Special Recognition Badges
+                const bestAcc = [...sorted].sort((a, b) => {
+                    const accA = (a.correct + a.wrong) > 0 ? a.correct / (a.correct + a.wrong) : 0;
+                    const accB = (b.correct + b.wrong) > 0 ? b.correct / (b.correct + b.wrong) : 0;
+                    return accB - accA;
+                })[0];
+
+                const mostPersistent = [...sorted].sort((a, b) => (b.correct + b.wrong) - (a.correct + a.wrong))[0];
+
+                awardsBox.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-400/40 flex items-center gap-3">
+                        <span class="text-2xl">⚡</span>
+                        <div>
+                            <div class="text-[11px] font-bold text-cyan-300 uppercase">Phản Xạ Chuẩn Xác Nhất</div>
+                            <div class="font-bold text-sm text-white">${bestAcc ? bestAcc.name : '---'}</div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-pink-500/10 border border-pink-400/40 flex items-center gap-3">
+                        <span class="text-2xl">🔥</span>
+                        <div>
+                            <div class="text-[11px] font-bold text-pink-300 uppercase">Học Sinh Kiên Trì Nhất</div>
+                            <div class="font-bold text-sm text-white">${mostPersistent ? mostPersistent.name : '---'}</div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 flex items-center gap-3">
+                        <span class="text-2xl">🌟</span>
+                        <div>
+                            <div class="text-[11px] font-bold text-emerald-300 uppercase">Ngôi Sao Tiến Bộ</div>
+                            <div class="font-bold text-sm text-white">${sorted[0] ? sorted[0].name : '---'}</div>
+                        </div>
+                    </div>
+                `;
+
+                const rest = sorted.slice(3);
+                list.innerHTML = rest.map((s, idx) => `
+                    <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold text-slate-400 w-6">#${idx + 4}</span>
+                            <span class="text-xl">${s.avatar}</span>
+                            <span class="font-bold text-sm text-white">${s.name}</span>
+                            <span class="text-xs text-slate-400">(${s.className})</span>
+                        </div>
+                        <div class="font-game font-bold text-amber-300">${s.score} đ</div>
+                    </div>
+                `).join('');
+            }
+
+            exportLeaderboardCSV() {
+                const sorted = [...this.students].sort((a, b) => b.score - a.score);
+                let csv = "\uFEFFHạng,Họ và tên,Lớp,Tổng điểm,Số câu đúng,Số câu sai\n";
+                sorted.forEach((s, i) => {
+                    csv += `${i + 1},"${s.name}","${s.className}",${s.score},${s.correct},${s.wrong}\n`;
+                });
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Bang_Xep_Hang_HeadMaster.csv';
+                a.click();
+                this.showToast('Đã xuất file kết quả CSV!');
+            }
+
+            resetLeaderboard() {
+                this.students.forEach(s => { s.score = 0; s.correct = 0; s.wrong = 0; });
+                this.saveData();
+                this.renderLeaderboard();
+                this.showToast('Đã đặt lại toàn bộ điểm số về 0!', 'info');
+            }
+
+            // ==================== SETTINGS & PERSISTENCE ====================
+            applySettingsToUI() {
+                document.getElementById('set-tilt-angle').value = this.settings.tiltAngle;
+                document.getElementById('val-tilt-angle').textContent = `${this.settings.tiltAngle}°`;
+                document.getElementById('set-hold-time').value = this.settings.holdTime;
+                document.getElementById('val-hold-time').textContent = `${this.settings.holdTime}ms`;
+                document.getElementById('set-time-limit').value = this.settings.timeLimit;
+                document.getElementById('set-q-count').value = this.settings.questionCount;
+                document.getElementById('set-base-score').value = this.settings.baseScore;
+                document.getElementById('set-speed-bonus').value = this.settings.speedBonus;
+                document.getElementById('set-streak-bonus').value = this.settings.streakBonus;
+                document.getElementById('set-control-mode').value = this.settings.controlMode;
+            }
+
+            saveSettings() {
+                this.settings = {
+                    tiltAngle: Number(document.getElementById('set-tilt-angle').value),
+                    holdTime: Number(document.getElementById('set-hold-time').value),
+                    timeLimit: Number(document.getElementById('set-time-limit').value),
+                    questionCount: Number(document.getElementById('set-q-count').value),
+                    baseScore: Number(document.getElementById('set-base-score').value),
+                    speedBonus: Number(document.getElementById('set-speed-bonus').value),
+                    streakBonus: Number(document.getElementById('set-streak-bonus').value),
+                    controlMode: document.getElementById('set-control-mode').value
+                };
+                localStorage.setItem('hm_settings', JSON.stringify(this.settings));
+                if (this.settings.controlMode === 'webcam') {
+                    this.initWebcam();
+                } else {
+                    this.setWebcamStatus(false, "Chế độ Bàn phím/Chuột");
+                }
+                this.showToast('Đã lưu cài đặt hệ thống!');
+            }
+
+            saveData() {
+                localStorage.setItem('hm_questions', JSON.stringify(this.questions));
+                localStorage.setItem('hm_students', JSON.stringify(this.students));
+            }
+        }
+
+        // Expose app globally for HTML inline handlers
+        window.app = new HeadMasterApp();
+    </script>
+</body>
+</html>
